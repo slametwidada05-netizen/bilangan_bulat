@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MPI Bilangan Bulat Kelas 7</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0fdfa; /* Light teal background */
+            color: #0f172a;
+        }
+
+        .nav-btn {
+            transition: all 0.3s ease;
+        }
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .nav-btn.active {
+            background-color: #0d9488; /* Teal 600 */
+            color: white;
+            border-color: #0d9488;
+        }
+
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .content-section.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .number-line {
+            position: relative;
+            height: 40px;
+            background-color: #e2e8f0;
+            border-radius: 9999px;
+            margin: 40px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 10px;
+        }
+        .tick {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .tick-mark {
+            width: 2px;
+            height: 15px;
+            background-color: #64748b;
+        }
+        .tick-label {
+            margin-top: 5px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+        .marker {
+            position: absolute;
+            top: -20px;
+            left: 50%; /* Center at 0 initially */
+            transform: translateX(-50%);
+            width: 0; 
+            height: 0; 
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 15px solid #ef4444; /* Red triangle */
+            transition: left 0.5s ease;
+        }
+
+        .draggable {
+            cursor: grab;
+            user-select: none;
+        }
+        .draggable:active {
+            cursor: grabbing;
+        }
+        .dropzone {
+            border: 2px dashed #94a3b8;
+            min-height: 50px;
+            transition: background-color 0.2s;
+        }
+        .dropzone.dragover {
+            background-color: #e2e8f0;
+            border-color: #3b82f6;
+        }
+
+        .match-item {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .match-item.selected {
+            background-color: #bfdbfe; /* Blue 200 */
+            border-color: #3b82f6;
+        }
+        .match-item.matched {
+            background-color: #bbf7d0; /* Green 200 */
+            border-color: #22c55e;
+            cursor: default;
+        }
+        
+        svg line {
+            stroke-width: 2;
+            transition: stroke 0.3s;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <header class="bg-teal-700 text-white p-6 shadow-md">
+        <div class="container mx-auto flex flex-col md:flex-row justify-between items-center">
+            <div>
+                <h1 class="text-3xl font-bold">Media Pembelajaran Interaktif</h1>
+                <p class="text-teal-100 text-lg mt-1">Matematika - Bilangan Bulat (Kelas 7)</p>
+                <p class="text-teal-200 text-sm font-semibold mt-2">Oleh: Slamet Widada, S.Pd</p>
+                <p class="text-teal-200 text-sm">SMP Muhammadiyah 2 Depok</p>
+            </div>
+            
+            <nav class="mt-4 md:mt-0 flex flex-wrap justify-center gap-2">
+                <button onclick="showSection('tujuan')" id="nav-tujuan" class="nav-btn active px-4 py-2 rounded-lg border-2 border-teal-500 hover:bg-teal-600 font-semibold text-sm">Tujuan</button>
+                <button onclick="showSection('materi')" id="nav-materi" class="nav-btn px-4 py-2 rounded-lg border-2 border-teal-500 hover:bg-teal-600 text-white font-semibold text-sm">Materi</button>
+                <button onclick="showSection('simulasi')" id="nav-simulasi" class="nav-btn px-4 py-2 rounded-lg border-2 border-teal-500 hover:bg-teal-600 text-white font-semibold text-sm">Simulasi</button>
+                <button onclick="showSection('aktivitas')" id="nav-aktivitas" class="nav-btn px-4 py-2 rounded-lg border-2 border-teal-500 hover:bg-teal-600 text-white font-semibold text-sm">Aktivitas</button>
+                <button onclick="showSection('kuis')" id="nav-kuis" class="nav-btn px-4 py-2 rounded-lg border-2 border-teal-500 hover:bg-teal-600 text-white font-semibold text-sm">Kuis</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-grow container mx-auto p-4 md:p-8 max-w-5xl">
+
+        <section id="tujuan" class="content-section active bg-white rounded-xl shadow-lg p-6 md:p-10">
+            <h2 class="text-2xl font-bold text-teal-800 border-b-4 border-teal-500 pb-2 mb-6 inline-block">Tujuan Pembelajaran</h2>
+            <div class="flex flex-col md:flex-row gap-8 items-center">
+                <div class="flex-1 text-gray-700 leading-relaxed text-lg">
+                    <p class="mb-4">Setelah mempelajari materi ini, siswa diharapkan mampu:</p>
+                    <ul class="space-y-3">
+                        <li class="flex items-start">
+                            <svg class="w-6 h-6 text-teal-500 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span>Menjelaskan konsep bilangan bulat (positif, nol, dan negatif).</span>
+                        </li>
+                        <li class="flex items-start">
+                            <svg class="w-6 h-6 text-teal-500 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span>Membandingkan dan mengurutkan bilangan bulat.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <svg class="w-6 h-6 text-teal-500 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span>Melakukan operasi hitung (penjumlahan, pengurangan, perkalian, dan pembagian) pada bilangan bulat.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <svg class="w-6 h-6 text-teal-500 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span>Menyelesaikan masalah kontekstual yang berkaitan dengan bilangan bulat.</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="flex-1 flex justify-center">
+                    <div class="bg-teal-100 p-6 rounded-full w-48 h-48 flex items-center justify-center border-4 border-teal-300">
+                        <span class="text-6xl font-bold text-teal-600">🎯</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="materi" class="content-section bg-white rounded-xl shadow-lg p-6 md:p-10">
+            <h2 class="text-2xl font-bold text-teal-800 border-b-4 border-teal-500 pb-2 mb-6 inline-block">Materi Bilangan Bulat</h2>
+            
+            <div class="space-y-8 text-gray-700">
+                <div class="bg-gray-50 p-6 rounded-lg border border-gray-200">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-3 text-teal-600">1. Pengertian Bilangan Bulat</h3>
+                    <p>Bilangan bulat terdiri dari:</p>
+                    <ul class="list-disc list-inside ml-4 mt-2 space-y-1">
+                        <li><strong>Bilangan Bulat Positif</strong> (1, 2, 3, 4, ...) letaknya di sebelah kanan nol pada garis bilangan.</li>
+                        <li><strong>Nol</strong> (0) bukan bilangan positif maupun negatif.</li>
+                        <li><strong>Bilangan Bulat Negatif</strong> (-1, -2, -3, -4, ...) letaknya di sebelah kiri nol pada garis bilangan.</li>
+                    </ul>
+                    <div class="mt-4 text-center text-2xl font-mono text-blue-700">
+                        ... , -3, -2, -1, 0, 1, 2, 3, ...
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 p-6 rounded-lg border border-gray-200">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-3 text-teal-600">2. Membandingkan Bilangan Bulat</h3>
+                    <p>Pada garis bilangan mendatar:</p>
+                    <ul class="list-disc list-inside ml-4 mt-2 space-y-1">
+                        <li>Semakin ke <strong>kanan</strong>, nilai bilangan semakin <strong>besar</strong>.</li>
+                        <li>Semakin ke <strong>kiri</strong>, nilai bilangan semakin <strong>kecil</strong>.</li>
+                    </ul>
+                    <p class="mt-2 font-semibold">Contoh:</p>
+                    <ul class="list-none ml-4 mt-1">
+                        <li>-5 &lt; 2 (Negatif 5 lebih kecil dari 2)</li>
+                        <li>-1 &gt; -4 (Negatif 1 lebih besar dari negatif 4)</li>
+                    </ul>
+                </div>
+
+                <div class="bg-gray-50 p-6 rounded-lg border border-gray-200">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-3 text-teal-600">3. Operasi Penjumlahan & Pengurangan</h3>
+                    <p>Aturan dasar:</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
+                        <div class="bg-white p-4 rounded shadow-sm border-l-4 border-green-500">
+                            <strong>Penjumlahan (+)</strong><br>
+                            (+) + (+) = (+)<br>
+                            (-) + (-) = (-)<br>
+                            Jika tanda beda, cari selisih angka besar & kecil, tandanya ikuti angka yang lebih besar.
+                        </div>
+                        <div class="bg-white p-4 rounded shadow-sm border-l-4 border-red-500">
+                            <strong>Pengurangan (-)</strong><br>
+                            a - b sama dengan a + (-b)<br>
+                            a - (-b) sama dengan a + b
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="simulasi" class="content-section bg-white rounded-xl shadow-lg p-6 md:p-10">
+            <h2 class="text-2xl font-bold text-teal-800 border-b-4 border-teal-500 pb-2 mb-6 inline-block">Simulasi Garis Bilangan</h2>
+            <p class="text-gray-700 mb-4">Gunakan tombol di bawah ini untuk melihat pergerakan pada garis bilangan saat melakukan penjumlahan dan pengurangan.</p>
+            
+            <div class="bg-gray-50 p-6 rounded-lg border border-gray-200 text-center">
+                <div class="text-2xl font-bold text-gray-800 mb-4" id="sim-equation">Posisi Awal: 0</div>
+                
+                <!-- Number Line -->
+                <div class="number-line mx-auto w-full max-w-3xl" id="sim-number-line">
+                    <div class="marker" id="sim-marker"></div>
+                    <!-- Ticks will be generated by JS -->
+                </div>
+
+                <div class="mt-8 flex flex-col md:flex-row justify-center gap-4 items-center">
+                    <div class="flex items-center gap-2">
+                        <span class="font-semibold">Operasi:</span>
+                        <button onclick="simMove(-1)" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded shadow">-1 (Mundur)</button>
+                        <button onclick="simMove(1)" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded shadow">+1 (Maju)</button>
+                    </div>
+                    <button onclick="simReset()" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded shadow mt-2 md:mt-0">Reset ke 0</button>
+                </div>
+                <p class="text-sm text-gray-500 mt-4" id="sim-message">Silakan klik tombol maju/mundur.</p>
+            </div>
+        </section>
+
+        <section id="aktivitas" class="content-section bg-white rounded-xl shadow-lg p-6 md:p-10">
+            <h2 class="text-2xl font-bold text-teal-800 border-b-4 border-teal-500 pb-2 mb-6 inline-block">Aktivitas Suhu Ruangan</h2>
+            <p class="text-gray-700 mb-6">Pahami konsep bilangan bulat negatif melalui aktivitas pengukur suhu ini. Geser slider untuk mengubah suhu.</p>
+
+            <div class="flex flex-col md:flex-row items-center justify-center gap-10 bg-blue-50 p-8 rounded-lg border border-blue-100">
+                
+                <!-- Thermometer Visual -->
+                <div class="relative w-16 h-64 bg-gray-200 rounded-full border-4 border-gray-300 flex flex-col justify-end p-1">
+                    <!-- Mercury -->
+                    <div id="thermometer-mercury" class="w-full bg-red-500 rounded-full transition-all duration-300 ease-in-out" style="height: 50%;"></div>
+                    <!-- Markers -->
+                    <div class="absolute left-full ml-2 h-full flex flex-col justify-between py-2 text-sm font-bold text-gray-600">
+                        <span>40°C</span>
+                        <span>20°C</span>
+                        <span>0°C</span>
+                        <span>-20°C</span>
+                        <span>-40°C</span>
+                    </div>
+                </div>
+
+                <!-- Control and Info -->
+                <div class="flex flex-col items-center w-full max-w-sm">
+                    <div class="text-4xl font-bold mb-2" id="temp-display">0 °C</div>
+                    <div class="text-lg font-semibold text-gray-600 mb-6" id="temp-status">Titik Beku Air</div>
+                    
+                    <input type="range" min="-40" max="40" value="0" class="w-full h-2 bg-gray-300 rounded-lg appearance-none cursor-pointer" id="temp-slider">
+                    <div class="flex justify-between w-full text-xs text-gray-500 mt-2 font-mono">
+                        <span>-40</span>
+                        <span>0</span>
+                        <span>40</span>
+                    </div>
+
+                    <div class="mt-6 bg-white p-4 rounded border text-sm text-gray-700 w-full text-center">
+                        <p><strong>Pertanyaan Refleksi:</strong></p>
+                        <p id="reflection-question">Jika suhu sekarang 0°C dan turun 5 derajat, berada di angka berapakah suhunya?</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="kuis" class="content-section bg-white rounded-xl shadow-lg p-6 md:p-10">
+            <h2 class="text-2xl font-bold text-teal-800 border-b-4 border-teal-500 pb-2 mb-6 inline-block">Kuis Evaluasi</h2>
+            <p class="text-gray-700 mb-6" id="quiz-intro">Kerjakan 5 soal berikut untuk menguji pemahamanmu. Selamat mengerjakan!</p>
+
+            <div id="quiz-container" class="space-y-8">
+                
+                <div class="quiz-item p-6 bg-gray-50 border border-gray-200 rounded-lg" id="q1-container">
+                    <h3 class="font-bold text-lg mb-3">1. Pilihan Ganda</h3>
+                    <p class="mb-4 text-gray-800">Hasil dari -15 + 8 adalah...</p>
+                    <div class="space-y-2">
+                        <label class="flex items-center p-3 bg-white border rounded cursor-pointer hover:bg-teal-50 transition">
+                            <input type="radio" name="q1" value="A" class="form-radio h-5 w-5 text-teal-600">
+                            <span class="ml-3">-23</span>
+                        </label>
+                        <label class="flex items-center p-3 bg-white border rounded cursor-pointer hover:bg-teal-50 transition">
+                            <input type="radio" name="q1" value="B" class="form-radio h-5 w-5 text-teal-600">
+                            <span class="ml-3">-7</span>
+                        </label>
+                        <label class="flex items-center p-3 bg-white border rounded cursor-pointer hover:bg-teal-50 transition">
+                            <input type="radio" name="q1" value="C" class="form-radio h-5 w-5 text-teal-600">
+                            <span class="ml-3">7</span>
+                        </label>
+                        <label class="flex items-center p-3 bg-white border rounded cursor-pointer hover:bg-teal-50 transition">
+                            <input type="radio" name="q1" value="D" class="form-radio h-5 w-5 text-teal-600">
+                            <span class="ml-3">23</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="quiz-item p-6 bg-gray-50 border border-gray-200 rounded-lg" id="q2-container">
+                    <h3 class="font-bold text-lg mb-3">2. Benar atau Salah</h3>
+                    <p class="mb-4 text-gray-800">Pernyataan: "Bilangan -10 lebih besar dari pada bilangan -2."</p>
+                    <div class="flex gap-4">
+                        <label class="flex-1 flex items-center justify-center p-4 bg-white border rounded cursor-pointer hover:bg-green-50 transition">
+                            <input type="radio" name="q2" value="Benar" class="form-radio h-5 w-5 text-green-600">
+                            <span class="ml-3 font-semibold text-green-700">Benar</span>
+                        </label>
+                        <label class="flex-1 flex items-center justify-center p-4 bg-white border rounded cursor-pointer hover:bg-red-50 transition">
+                            <input type="radio" name="q2" value="Salah" class="form-radio h-5 w-5 text-red-600">
+                            <span class="ml-3 font-semibold text-red-700">Salah</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="quiz-item p-6 bg-gray-50 border border-gray-200 rounded-lg" id="q3-container">
+                    <h3 class="font-bold text-lg mb-3">3. Drag and Drop (Tarik dan Lepas)</h3>
+                    <p class="mb-4 text-gray-800 text-sm">Tarik angka pada kotak berwarna hijau ke dalam kotak kosong bergaris putus-putus (atau klik angkanya lalu klik kotak kosong).</p>
+                    <div class="flex items-center gap-2 text-lg flex-wrap mb-6">
+                        Suhu di puncak gunung 5 derajat di bawah nol, ditulis
+                        <div id="q3-dropzone" class="w-20 h-12 border-2 border-dashed border-gray-400 rounded bg-white flex items-center justify-center text-blue-700 font-bold transition-colors cursor-pointer" ondragover="allowDrop(event)" ondrop="drop(event)" onclick="handleDropzoneClick()">
+                            <!-- dropped item goes here -->
+                        </div>
+                        derajat Celcius.
+                    </div>
+                    <div class="flex gap-4 justify-center md:justify-start" id="q3-drag-items">
+                        <div draggable="true" ondragstart="drag(event)" onclick="handleDragItemClick(this)" id="drag-a" data-value="5" class="w-16 h-12 bg-teal-100 border-2 border-teal-500 rounded flex items-center justify-center font-bold cursor-grab active:cursor-grabbing hover:bg-teal-200 transition-all text-xl">5</div>
+                        <div draggable="true" ondragstart="drag(event)" onclick="handleDragItemClick(this)" id="drag-b" data-value="-5" class="w-16 h-12 bg-teal-100 border-2 border-teal-500 rounded flex items-center justify-center font-bold cursor-grab active:cursor-grabbing hover:bg-teal-200 transition-all text-xl">-5</div>
+                        <div draggable="true" ondragstart="drag(event)" onclick="handleDragItemClick(this)" id="drag-c" data-value="0" class="w-16 h-12 bg-teal-100 border-2 border-teal-500 rounded flex items-center justify-center font-bold cursor-grab active:cursor-grabbing hover:bg-teal-200 transition-all text-xl">0</div>
+                    </div>
+                    <input type="hidden" id="q3-answer" value="">
+                </div>
+
+                <div class="quiz-item p-6 bg-gray-50 border border-gray-200 rounded-lg" id="q4-container">
+                    <h3 class="font-bold text-lg mb-3">4. Menjodohkan (Pilih Kiri lalu Kanan)</h3>
+                    <p class="mb-4 text-gray-800 text-sm">Klik kotak pada sisi kiri (Soal), lalu klik kotak pasangannya di sisi kanan (Jawaban).</p>
+                    
+                    <div class="flex justify-between gap-4 relative" id="match-area">
+                        <!-- Left side (Questions) -->
+                        <div class="w-1/2 flex flex-col gap-3" id="match-left">
+                            <div class="match-item border-2 border-gray-300 p-3 rounded bg-white text-center font-medium" data-id="L1" data-side="left" onclick="handleMatchClick(this)">4 - (-3)</div>
+                            <div class="match-item border-2 border-gray-300 p-3 rounded bg-white text-center font-medium" data-id="L2" data-side="left" onclick="handleMatchClick(this)">-6 + 2</div>
+                        </div>
+                        
+                        <!-- Connecting Lines Container -->
+                        <svg class="absolute top-0 left-0 w-full h-full pointer-events-none" id="match-lines" style="z-index: 10;"></svg>
+
+                        <!-- Right side (Answers) -->
+                        <div class="w-1/2 flex flex-col gap-3" id="match-right">
+                            <div class="match-item border-2 border-gray-300 p-3 rounded bg-white text-center font-medium" data-id="R1" data-side="right" onclick="handleMatchClick(this)">-4</div>
+                            <div class="match-item border-2 border-gray-300 p-3 rounded bg-white text-center font-medium" data-id="R2" data-side="right" onclick="handleMatchClick(this)">7</div>
+                        </div>
+                    </div>
+                    <div class="mt-2 text-sm text-blue-600" id="match-status"></div>
+                </div>
+
+                <div class="quiz-item p-6 bg-gray-50 border border-gray-200 rounded-lg" id="q5-container">
+                    <h3 class="font-bold text-lg mb-3">5. Pilihan Ganda</h3>
+                    <p class="mb-4 text-gray-800">Seekor ikan berenang pada kedalaman 12 meter di bawah permukaan laut. Kemudian ikan tersebut naik sejauh 5 meter. Posisi ikan sekarang berada pada kedalaman...</p>
+                    <div class="space-y-2">
+                        <label class="flex items-center p-3 bg-white border rounded cursor-pointer hover:bg-teal-50 transition">
+                            <input type="radio" name="q5" value="A" class="form-radio h-5 w-5 text-teal-600">
+                            <span class="ml-3">-17 meter</span>
+                        </label>
+                        <label class="flex items-center p-3 bg-white border rounded cursor-pointer hover:bg-teal-50 transition">
+                            <input type="radio" name="q5" value="B" class="form-radio h-5 w-5 text-teal-600">
+                            <span class="ml-3">-7 meter</span>
+                        </label>
+                        <label class="flex items-center p-3 bg-white border rounded cursor-pointer hover:bg-teal-50 transition">
+                            <input type="radio" name="q5" value="C" class="form-radio h-5 w-5 text-teal-600">
+                            <span class="ml-3">7 meter</span>
+                        </label>
+                        <label class="flex items-center p-3 bg-white border rounded cursor-pointer hover:bg-teal-50 transition">
+                            <input type="radio" name="q5" value="D" class="form-radio h-5 w-5 text-teal-600">
+                            <span class="ml-3">17 meter</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="text-center mt-8">
+                    <button onclick="submitQuiz()" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-8 rounded-lg shadow-lg text-lg transition duration-300">Cek Hasil Kuis</button>
+                </div>
+
+                <div id="quiz-result" class="hidden mt-6 p-6 rounded-lg text-center border-2">
+                    <h3 class="text-2xl font-bold mb-2" id="result-title"></h3>
+                    <p class="text-xl mb-4">Skor Anda: <span id="result-score" class="font-bold"></span> / 100</p>
+                    <p class="text-gray-700" id="result-message"></p>
+                    <button onclick="resetQuiz()" class="mt-4 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded">Ulangi Kuis</button>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-gray-800 text-white text-center py-5 mt-auto">
+        <p class="text-sm font-semibold mb-1">MPI Bilangan Bulat | Oleh: Slamet Widada, S.Pd</p>
+        <p class="text-xs text-gray-400">SMP Muhammadiyah 2 Depok &copy; 2026</p>
+    </footer>
+
+    <script>
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(sec => {
+                sec.classList.remove('active');
+            });
+            // Show target section
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Update nav buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active', 'text-teal-700', 'bg-white');
+                btn.classList.add('text-white'); // Reset to default
+            });
+            
+            const activeBtn = document.getElementById('nav-' + sectionId);
+            activeBtn.classList.add('active');
+            activeBtn.classList.remove('text-white');
+            
+            // Trigger specific setups when section is shown
+            if (sectionId === 'simulasi') {
+                setupSimNumberLine();
+            }
+        }
+
+        let simPos = 0;
+        const simMin = -5;
+        const simMax = 5;
+        let simLineInitialized = false;
+
+        function setupSimNumberLine() {
+            if(simLineInitialized) return;
+            const container = document.getElementById('sim-number-line');
+            
+            // Clear existing ticks except marker
+            const marker = document.getElementById('sim-marker');
+            container.innerHTML = '';
+            container.appendChild(marker);
+
+            // Create ticks
+            for (let i = simMin; i <= simMax; i++) {
+                const tick = document.createElement('div');
+                tick.className = 'tick';
+                
+                const mark = document.createElement('div');
+                mark.className = 'tick-mark';
+                
+                const label = document.createElement('div');
+                label.className = 'tick-label';
+                label.innerText = i;
+                
+                tick.appendChild(mark);
+                tick.appendChild(label);
+                container.appendChild(tick);
+            }
+            simLineInitialized = true;
+            updateSimVisuals();
+        }
+
+        function simMove(step) {
+            let newPos = simPos + step;
+            if (newPos >= simMin && newPos <= simMax) {
+                simPos = newPos;
+                updateSimVisuals();
+                
+                const msg = document.getElementById('sim-message');
+                if(step > 0) msg.innerHTML = `Maju ${step} langkah (Positif).`;
+                else msg.innerHTML = `Mundur ${Math.abs(step)} langkah (Negatif).`;
+            } else {
+                alert("Batas garis bilangan tercapai (-5 sampai 5).");
+            }
+        }
+
+        function simReset() {
+            simPos = 0;
+            updateSimVisuals();
+            document.getElementById('sim-message').innerText = 'Dikembalikan ke posisi 0.';
+        }
+
+        function updateSimVisuals() {
+            document.getElementById('sim-equation').innerText = `Posisi Saat Ini: ${simPos}`;
+            const marker = document.getElementById('sim-marker');
+            // Calculate percentage based on min/max
+            const range = simMax - simMin;
+            const percentage = ((simPos - simMin) / range) * 100;
+            marker.style.left = `calc(${percentage}% - 0px)`; // adjust if needed based on padding
+        }
+
+        const tempSlider = document.getElementById('temp-slider');
+        const tempDisplay = document.getElementById('temp-display');
+        const tempStatus = document.getElementById('temp-status');
+        const mercury = document.getElementById('thermometer-mercury');
+
+        tempSlider.addEventListener('input', function() {
+            const val = parseInt(this.value);
+            tempDisplay.innerText = `${val} °C`;
+            
+            // Calculate height % for thermometer (-40 to 40 range = 80 degrees total)
+            const minTemp = -40;
+            const range = 80;
+            let heightPct = ((val - minTemp) / range) * 100;
+            mercury.style.height = `${heightPct}%`;
+
+            // Update color and status based on temp
+            if (val > 30) {
+                mercury.className = "w-full rounded-full transition-all duration-300 ease-in-out bg-red-600";
+                tempStatus.innerText = "Sangat Panas";
+                tempStatus.className = "text-lg font-semibold mb-6 text-red-600";
+            } else if (val > 15) {
+                mercury.className = "w-full rounded-full transition-all duration-300 ease-in-out bg-orange-400";
+                tempStatus.innerText = "Hangat / Normal";
+                tempStatus.className = "text-lg font-semibold mb-6 text-orange-500";
+            } else if (val > 0) {
+                mercury.className = "w-full rounded-full transition-all duration-300 ease-in-out bg-yellow-400";
+                tempStatus.innerText = "Sejuk";
+                tempStatus.className = "text-lg font-semibold mb-6 text-yellow-600";
+            } else if (val === 0) {
+                mercury.className = "w-full rounded-full transition-all duration-300 ease-in-out bg-blue-300";
+                tempStatus.innerText = "Titik Beku Air";
+                tempStatus.className = "text-lg font-semibold mb-6 text-blue-500";
+            } else {
+                mercury.className = "w-full rounded-full transition-all duration-300 ease-in-out bg-blue-600";
+                tempStatus.innerText = "Sangat Dingin (Di bawah nol)";
+                tempStatus.className = "text-lg font-semibold mb-6 text-blue-700";
+            }
+        });
+
+        // --- DRAG AND DROP LOGIC ---
+        let selectedDragItem = null;
+
+        function allowDrop(ev) {
+            ev.preventDefault();
+            document.getElementById('q3-dropzone').classList.add('border-teal-500', 'bg-teal-50');
+        }
+
+        function drag(ev) {
+            ev.dataTransfer.setData("text", ev.target.id);
+        }
+
+        function drop(ev) {
+            ev.preventDefault();
+            document.getElementById('q3-dropzone').classList.remove('border-teal-500', 'bg-teal-50');
+            var data = ev.dataTransfer.getData("text");
+            var draggedElement = document.getElementById(data);
+            if(draggedElement) placeInDropzone(draggedElement);
+        }
+
+        // Fallback sentuhan/klik untuk HP
+        function handleDragItemClick(el) {
+            document.querySelectorAll('#q3-drag-items div').forEach(d => d.classList.remove('ring-4', 'ring-teal-400'));
+            el.classList.add('ring-4', 'ring-teal-400');
+            selectedDragItem = el;
+        }
+
+        function handleDropzoneClick() {
+            if (selectedDragItem) {
+                placeInDropzone(selectedDragItem);
+                selectedDragItem.classList.remove('ring-4', 'ring-teal-400');
+                selectedDragItem = null;
+            }
+        }
+
+        function placeInDropzone(el) {
+            const dropzone = document.getElementById('q3-dropzone');
+            // Jika kotak sudah terisi, kembalikan isinya ke bawah
+            if (dropzone.children.length > 0) {
+                document.getElementById('q3-drag-items').appendChild(dropzone.children[0]);
+            }
+            dropzone.appendChild(el);
+            document.getElementById('q3-answer').value = el.getAttribute('data-value');
+        }
+
+        const dropzoneEl = document.getElementById('q3-dropzone');
+        if(dropzoneEl) {
+            dropzoneEl.addEventListener('dragleave', function(ev) {
+                this.classList.remove('border-teal-500', 'bg-teal-50');
+            });
+        }
+        // --- END DRAG AND DROP LOGIC ---
+
+
+        let matchSelection = { left: null, right: null };
+        // Correct pairs: L1 (4-(-3)=7) -> R2(7), L2 (-6+2=-4) -> R1(-4)
+        const correctMatches = { 'L1': 'R2', 'L2': 'R1' };
+        let userMatches = {}; 
+
+        function handleMatchClick(element) {
+            // Ignore if already matched
+            if(element.classList.contains('matched')) return;
+
+            const side = element.dataset.side;
+            const id = element.dataset.id;
+            const statusDiv = document.getElementById('match-status');
+
+            // Deselect previous on the same side
+            document.querySelectorAll(`.match-item[data-side="${side}"]`).forEach(el => {
+                if(!el.classList.contains('matched')) el.classList.remove('selected');
+            });
+
+            // Select new
+            element.classList.add('selected');
+            matchSelection[side] = element;
+
+            // If both sides selected, attempt match
+            if (matchSelection.left && matchSelection.right) {
+                const leftId = matchSelection.left.dataset.id;
+                const rightId = matchSelection.right.dataset.id;
+                
+                // Record user match
+                userMatches[leftId] = rightId;
+                
+                // Visually mark as matched (green)
+                matchSelection.left.classList.remove('selected');
+                matchSelection.left.classList.add('matched');
+                matchSelection.right.classList.remove('selected');
+                matchSelection.right.classList.add('matched');
+
+                // Draw simple line logic (using CSS borders or basic styling for simplicity in iframe)
+                // For a robust line, SVG is better, but requires calculation based on relative positions.
+                // We will simplify visual feedback by just coloring them.
+                drawConnectingLine(matchSelection.left, matchSelection.right, leftId);
+
+                statusDiv.innerText = "Terkoneksi. Lanjutkan jika masih ada.";
+                
+                // Reset selection
+                matchSelection = { left: null, right: null };
+            }
+        }
+
+        function drawConnectingLine(el1, el2, pairId) {
+            // Simplified line drawing for iframe reliability
+            const svg = document.getElementById('match-lines');
+            const containerRect = document.getElementById('match-area').getBoundingClientRect();
+            const rect1 = el1.getBoundingClientRect();
+            const rect2 = el2.getBoundingClientRect();
+
+            // Calculate center points relative to the svg container
+            const x1 = rect1.right - containerRect.left;
+            const y1 = rect1.top + (rect1.height / 2) - containerRect.top;
+            const x2 = rect2.left - containerRect.left;
+            const y2 = rect2.top + (rect2.height / 2) - containerRect.top;
+
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', x1);
+            line.setAttribute('y1', y1);
+            line.setAttribute('x2', x2);
+            line.setAttribute('y2', y2);
+            line.setAttribute('stroke', '#3b82f6'); // blue
+            line.setAttribute('id', `line-${pairId}`);
+            svg.appendChild(line);
+        }
+
+        function submitQuiz() {
+            let score = 0;
+            const totalQuestions = 5;
+            const pointsPerQ = 20;
+
+            // Reset styles
+            document.querySelectorAll('.quiz-item').forEach(el => {
+                el.classList.remove('border-green-500', 'border-red-500', 'bg-green-50', 'bg-red-50');
+                el.classList.add('border-gray-200', 'bg-gray-50');
+            });
+
+            // Q1: PG (-15 + 8 = -7) -> B
+            const q1 = document.querySelector('input[name="q1"]:checked');
+            if (q1 && q1.value === 'B') {
+                score += pointsPerQ;
+                markCorrect('q1-container');
+            } else markWrong('q1-container');
+
+            // Q2: B/S (-10 > -2 is False) -> Salah
+            const q2 = document.querySelector('input[name="q2"]:checked');
+            if (q2 && q2.value === 'Salah') {
+                score += pointsPerQ;
+                markCorrect('q2-container');
+            } else markWrong('q2-container');
+
+            // Q3: Dropdown (di bawah nol = -5)
+            const q3 = document.getElementById('q3-answer').value;
+            if (q3 === '-5') {
+                score += pointsPerQ;
+                markCorrect('q3-container');
+            } else markWrong('q3-container');
+
+            // Q4: Matching (L1->R2, L2->R1)
+            let q4Correct = true;
+            if (Object.keys(userMatches).length < 2) {
+                q4Correct = false; // Not all answered
+            } else {
+                for (let key in correctMatches) {
+                    if (userMatches[key] !== correctMatches[key]) {
+                        q4Correct = false;
+                    }
+                }
+            }
+            if (q4Correct) {
+                score += pointsPerQ;
+                markCorrect('q4-container');
+                // Color lines green
+                document.querySelectorAll('svg line').forEach(l => l.setAttribute('stroke', '#22c55e'));
+            } else {
+                markWrong('q4-container');
+                // Color lines red
+                document.querySelectorAll('svg line').forEach(l => l.setAttribute('stroke', '#ef4444'));
+            }
+
+            // Q5: PG Kompleks (-12 + 5 = -7) -> B
+            const q5 = document.querySelector('input[name="q5"]:checked');
+            if (q5 && q5.value === 'B') {
+                score += pointsPerQ;
+                markCorrect('q5-container');
+            } else markWrong('q5-container');
+
+
+            // Show Results
+            const resDiv = document.getElementById('quiz-result');
+            resDiv.classList.remove('hidden');
+            document.getElementById('result-score').innerText = score;
+
+            const title = document.getElementById('result-title');
+            const msg = document.getElementById('result-message');
+
+            if (score === 100) {
+                resDiv.className = "mt-6 p-6 rounded-lg text-center border-2 border-green-500 bg-green-100 text-green-900";
+                title.innerText = "Luar Biasa! 🌟";
+                msg.innerText = "Kamu telah memahami materi Bilangan Bulat dengan sangat baik.";
+            } else if (score >= 60) {
+                resDiv.className = "mt-6 p-6 rounded-lg text-center border-2 border-yellow-500 bg-yellow-100 text-yellow-900";
+                title.innerText = "Kerja Bagus! 👍";
+                msg.innerText = "Pemahamanmu sudah cukup baik. Coba pelajari lagi bagian yang salah ya.";
+            } else {
+                resDiv.className = "mt-6 p-6 rounded-lg text-center border-2 border-red-500 bg-red-100 text-red-900";
+                title.innerText = "Tetap Semangat! 💪";
+                msg.innerText = "Jangan menyerah. Yuk, baca lagi materinya dan coba lagi!";
+            }
+            
+            // Scroll to result
+            resDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function markCorrect(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('border-gray-200', 'bg-gray-50', 'border-red-500', 'bg-red-50');
+            el.classList.add('border-green-500', 'bg-green-50');
+        }
+
+        function markWrong(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('border-gray-200', 'bg-gray-50', 'border-green-500', 'bg-green-50');
+            el.classList.add('border-red-500', 'bg-red-50');
+        }
+
+        function resetQuiz() {
+            // Reset radio buttons
+            document.querySelectorAll('input[type="radio"]').forEach(radio => radio.checked = false);
+            
+            // Reset drag and drop Q3
+            document.getElementById('q3-answer').value = "";
+            const dropzone = document.getElementById('q3-dropzone');
+            if (dropzone && dropzone.children.length > 0) {
+                document.getElementById('q3-drag-items').appendChild(dropzone.children[0]);
+            }
+
+            // Reset matching
+            userMatches = {};
+            document.querySelectorAll('.match-item').forEach(el => {
+                el.classList.remove('selected', 'matched');
+            });
+            document.getElementById('match-lines').innerHTML = '';
+            document.getElementById('match-status').innerText = '';
+            
+            // Hide results
+            document.getElementById('quiz-result').classList.add('hidden');
+            
+            // Reset styles
+            document.querySelectorAll('.quiz-item').forEach(el => {
+                el.classList.remove('border-green-500', 'border-red-500', 'bg-green-50', 'bg-red-50');
+                el.classList.add('border-gray-200', 'bg-gray-50');
+            });
+            
+            window.scrollTo({ top: document.getElementById('kuis').offsetTop, behavior: 'smooth' });
+        }
+        
+        // Initialize by showing Tujuan
+        window.onload = () => {
+            showSection('tujuan');
+        };
+
+    </script>
+</body>
+</html>
